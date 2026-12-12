@@ -3,6 +3,7 @@ import QtQuick.Effects
 import QtQuick.Window
 import Quickshell
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 import "lib/Registry.js" as Registry
 import "lib/Bar.js" as Bar
@@ -46,14 +47,14 @@ BarWidget {
   readonly property string mutedIndicator: String(setting("mutedIndicator", "Bell"))
 
   // ------------------------------------------------------------------- theme
-  readonly property color foreground: bar ? bar.barForeground : Color.foreground
-  readonly property color urgentColor: bar ? bar.urgent : Color.urgent
+  readonly property color foreground: bar ? bar.barForeground : Commons.Color.foreground
+  readonly property color urgentColor: bar ? bar.urgent : Commons.Color.urgent
   // Direct chats in one color, groups in the other. An empty setting falls
   // back to the theme's urgent color.
   readonly property color directColor: root.directColorSetting.length > 0 ? root.directColorSetting : root.urgentColor
   readonly property color groupColor: root.groupColorSetting.length > 0 ? root.groupColorSetting : root.directColor
   readonly property color badgeDigitColor: "#ffffff"
-  readonly property color badgeTextColor: Qt.rgba(Color.background.r, Color.background.g, Color.background.b, 1)
+  readonly property color badgeTextColor: Qt.rgba(Commons.Color.background.r, Commons.Color.background.g, Commons.Color.background.b, 1)
   readonly property string fontFamily: bar ? bar.fontFamily : Style.font.family
 
   // ---------------------------------------------------------------- service
@@ -625,7 +626,7 @@ BarWidget {
     contentHeight: popup.fittedContentHeight(root.notLinked ? linkColumn.implicitHeight
                                                             : previewColumn.implicitHeight)
 
-    readonly property color fg: root.bar ? root.bar.foreground : Color.foreground
+    readonly property color fg: root.bar ? root.bar.foreground : Commons.Color.foreground
     readonly property color dim: Qt.rgba(popup.fg.r, popup.fg.g, popup.fg.b, 0.6)
 
     // Not linked yet: what to do.
@@ -996,7 +997,7 @@ BarWidget {
     contentWidth: menu.fittedContentWidth(Style.space(root.lang === "pt-BR" ? 250 : 210))
     contentHeight: menu.fittedContentHeight(menuColumn.implicitHeight)
 
-    readonly property color fg: root.bar ? root.bar.foreground : Color.foreground
+    readonly property color fg: root.bar ? root.bar.foreground : Commons.Color.foreground
 
     component MenuEntry: Rectangle {
       id: entry

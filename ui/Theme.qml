@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs.Commons
+import qs.Commons as Commons
 
 // WhatsApp Web's surfaces in the Omarchy theme's colors: the shell's base
 // palette (it follows theme switches live) and the theme's colors.toml for
@@ -28,10 +29,10 @@ QtObject {
   function onColor(c) { return t.luma(c) > 0.55 ? Qt.darker(t.bg, 1.6) : "#ffffff" }
 
   // ---------------------------------------------------------------- palette
-  readonly property color bg: Color.background
-  readonly property color fg: Color.foreground
-  readonly property color accent: Color.accent
-  readonly property color urgent: Color.urgent
+  readonly property color bg: Commons.Color.background
+  readonly property color fg: Commons.Color.foreground
+  readonly property color accent: Commons.Color.accent
+  readonly property color urgent: Commons.Color.urgent
   readonly property bool dark: luma(bg) < 0.5
 
   readonly property color bgDark: pick("dark_background", Qt.darker(bg, 1.18))
@@ -163,7 +164,7 @@ QtObject {
 
   // A theme switch pushes new colors into the shell: read the file again.
   property Connections themeWatch: Connections {
-    target: Color
+    target: Commons.Color
     function onBackgroundChanged() { t.paletteFile.reload() }
     function onAccentChanged() { t.paletteFile.reload() }
   }

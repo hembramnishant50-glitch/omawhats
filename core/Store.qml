@@ -141,18 +141,32 @@ Item {
   property int typingRev: 0
   function typingIn(chat) {
     wa.typingRev
-    var t = wa.typing[chat]
-    if (!t) return null
-    return t.until > Date.now() ? t : null
+    var byWho = wa.typing[chat]
+    if (!byWho) return null
+    var now = Date.now(), best = null
+    for (var k in byWho) {
+      var t = byWho[k]
+      if (t.until > now && (!best || t.at > best.at)) best = t
+    }
+    return best
+  }
+  function typingStop(chat, jid) {
+    var byWho = wa.typing[chat]
+    if (!byWho || !byWho[jid]) return false
+    delete byWho[jid]
+    if (Object.keys(byWho).length === 0) delete wa.typing[chat]
+    return true
   }
   Timer {
     // WhatsApp sends "paused" but not always: typing fades on its own.
     interval: 5000
     repeat: true
-    running: Object.keys(wa.typing).length > 0
+    running: wa.typingRev >= 0 && Object.keys(wa.typing).length > 0
     onTriggered: {
       var now = Date.now(), changed = false
-      for (var k in wa.typing) if (wa.typing[k].until <= now) { delete wa.typing[k]; changed = true }
+      for (var c in wa.typing)
+        for (var j in wa.typing[c])
+          if (wa.typing[c][j].until <= now && wa.typingStop(c, j)) changed = true
       if (changed) wa.typingRev++
     }
   }
@@ -566,6 +580,7 @@ Item {
       var m = ev.msg
       if (!wa.available(m)) break
       wa.upsert(m)
+      if (!m.from_me && wa.typingStop(m.chat, m.sender || m.chat)) wa.typingRev++
       if (wa.pendingPlay === m.chat + "|" + m.id && m.media && m.media.file) { wa.pendingPlay = ""; wa.play(m) }
       if (ev["new"]) {
         if (m.chat === wa.current) wa.readSoon()
@@ -646,15 +661,20 @@ Item {
       break
     }
     case "typing": {
-      if (ev.state === "paused" || ev.state === "available") delete wa.typing[ev.chat]
-      else wa.typing[ev.chat] = { who: ev.who || "", jid: ev.jid || "", state: ev.state, until: Date.now() + 25000 }
+      var tj = ev.jid || ev.chat
+      if (ev.state === "paused" || ev.state === "available") wa.typingStop(ev.chat, tj)
+      else {
+        if (!wa.typing[ev.chat]) wa.typing[ev.chat] = {}
+        var at = Date.now()
+        wa.typing[ev.chat][tj] = { who: ev.who || "", jid: tj, state: ev.state, at: at, until: at + 15000 }
+      }
       wa.typingRev++
       break
     }
     case "presence": {
       wa.presence[ev.jid] = { online: !!ev.online, last_seen: ev.last_seen || (wa.presence[ev.jid] ? wa.presence[ev.jid].last_seen : 0) }
       if (!ev.online) {
-        for (var tk in wa.typing) if (tk === ev.jid) delete wa.typing[tk]
+        for (var tk in wa.typing) wa.typingStop(tk, ev.jid)
         wa.typingRev++
       }
       wa.presenceRev++

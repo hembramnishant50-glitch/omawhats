@@ -335,7 +335,7 @@ func (b *Bridge) sendChats() {
 // groups we're in and the contacts we know stay out until someone writes.
 func (b *Bridge) chats() []Chat {
 	// Cleared ones stay, empty, as on the phone.
-	rows, err := b.db.Query(`SELECT c.jid, c.name, c.last_ts, c.unread, c.marked, c.pinned, c.archived, c.mute_until, c.read_only, c.favorite, c.verified, c.biz_name,
+	rows, err := b.db.Query(`SELECT c.jid, c.name, COALESCE(m.ts, c.last_ts), c.unread, c.marked, c.pinned, c.archived, c.mute_until, c.read_only, c.favorite, c.verified, c.biz_name,
 		COALESCE(m.id, ''), COALESCE(m.expires_at, 0), COALESCE(m.kind, ''), COALESCE(m.text, ''), COALESCE(m.x, ''), COALESCE(m.from_me, 0), COALESCE(m.status, 0),
 		COALESCE(m.sender, ''), COALESCE(m.push_name, ''), COALESCE(md.seconds, 0), COALESCE(md.proto, X'')
 		FROM chats c

@@ -27,8 +27,14 @@ func (b *Bridge) removeMsgs(chat string, ids []string) {
 		args = append(args, id)
 	}
 	in := `chat = ? AND id IN (?` + strings.Repeat(", ?", len(ids)-1) + `)`
+	var newest int64
+	b.db.QueryRow(`SELECT COALESCE(max(ts), 0) FROM messages WHERE `+in, args...).Scan(&newest)
 	for _, t := range []string{"messages", "media", "reactions", "votes", "receipts"} {
 		b.db.Exec(`DELETE FROM `+t+` WHERE `+in, args...)
+	}
+	if newest > 0 {
+		b.db.Exec(`UPDATE chats SET last_ts = COALESCE((SELECT max(ts) FROM messages WHERE chat = ?1 AND `+liveMessage+`), last_ts)
+			WHERE jid = ?1 AND last_ts <= ?2`, chat, newest)
 	}
 	b.dirty.Store(true)
 	emit(map[string]any{"t": "removed", "chat": chat, "ids": ids})
